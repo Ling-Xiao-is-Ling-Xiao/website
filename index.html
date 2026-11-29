@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="76ing88iao's Space —— 极简、清新的个人空间与作品集，支持沉浸式阅读。" />
+  <meta name="description" content="76ing88iao's Space —— 极简清新的个人空间，自动适配系统语言。" />
   <title>76ing88iao's Space</title>
 
   <!-- ==================================================================
@@ -18,8 +18,8 @@
       --teal:  #2dd4bf;                       /* 主色：淡蓝绿 */
       --sky:   #38bdf8;                       /* 主色：天蓝 */
       --ink:   #334155;                       /* 正文：深灰蓝 */
-      --muted: #94a3b8;                       /* 次级/元数据：浅灰蓝 */
-      --ease:  cubic-bezier(0.4, 0, 0.2, 1);  /* 丝滑缓动（膨胀动画同款） */
+      --muted: #94a3b8;                       /* 次级文字 */
+      --ease:  cubic-bezier(0.4, 0, 0.2, 1);  /* 丝滑缓动 */
       --nav-h: 64px;                          /* 导航高度 */
     }
 
@@ -29,11 +29,9 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html {
+      /* 平滑滚动 + 纵向吸附（proximity：仅在滚动到靠近吸附点时才会吸附） */
       scroll-behavior: smooth;
-      scroll-padding-top: calc(var(--nav-h) + 16px);
-      /* 始终为滚动条预留空间：避免进入阅读模式（隐藏滚动条）时页面横向跳动，
-         从而保证“缩回动画”与卡片位置精确对齐 */
-      scrollbar-gutter: stable;
+      scroll-snap-type: y proximity;
     }
 
     body {
@@ -42,22 +40,20 @@
         sans-serif;
       color: var(--ink);
       line-height: 1.7;
+      /* 极浅薄荷白 + 径向淡蓝绿光晕（纯 CSS，无背景图） */
       background:
-        radial-gradient(circle at 15% 8%,  rgba(45, 212, 191, 0.14), transparent 45%),
-        radial-gradient(circle at 85% 12%, rgba(56, 189, 248, 0.13), transparent 45%),
-        radial-gradient(circle at 50% 100%, rgba(45, 212, 191, 0.10), transparent 50%),
+        radial-gradient(circle at 18% 12%, rgba(45, 212, 191, 0.16), transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(45, 212, 191, 0.10), transparent 50%),
         var(--bg);
       background-attachment: fixed;
     }
-
-    /* 阅读模式状态：锁定背景滚动（配合阅读视图自身的滚动） */
-    body.reading-mode { overflow: hidden; }
 
     a { color: inherit; text-decoration: none; }
     ul { list-style: none; }
 
     /* ------------------------------------------------------------------ */
-    /* 3. 顶部悬浮磨砂玻璃导航栏（仅 Logo）                                    */
+    /* 3. 顶部磨砂玻璃导航栏                                                  */
     /* ------------------------------------------------------------------ */
     .navbar {
       position: fixed;
@@ -77,17 +73,59 @@
       margin-inline: auto;
       display: flex;
       align-items: center;
-      justify-content: center;
+      /* Logo 靠左，语言切换按钮靠最右（中间留空） */
+      justify-content: space-between;
     }
 
     .logo { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.02em; }
 
+    /* 语言切换按钮：磨砂胶囊 */
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1px solid rgba(51, 65, 85, 0.12);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: color 0.25s var(--ease), background 0.25s var(--ease),
+                  border-color 0.25s var(--ease);
+    }
+    .lang-toggle:hover {
+      color: #0f766e;
+      border-color: rgba(45, 212, 191, 0.5);
+      background: rgba(45, 212, 191, 0.10);
+    }
+
     /* ------------------------------------------------------------------ */
-    /* 4. 视图一：首屏（Hero）                                                */
+    /* 4. 全屏屏幕（Scroll Snap 容器）                                       */
+    /* ------------------------------------------------------------------ */
+    /*
+     * 每个 .screen 恰好一屏高，配合 html 的 scroll-snap-type: y proximity，
+     * 形成“靠近时才吸附”的 PPT 式滚动。overflow-y:auto 用于内容超高时屏内滚动，
+     * 避免吸附把内容截断。
+     */
+    .screen {
+      height: 100vh;
+      height: 100svh;            /* 小视口高度：移动端地址栏更精确 */
+      scroll-snap-align: start;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;     /* 隐藏屏内滚动条，保持干净 */
+    }
+    .screen::-webkit-scrollbar { display: none; }
+
+    /* ------------------------------------------------------------------ */
+    /* 5. 首屏（Hero）                                                       */
     /* ------------------------------------------------------------------ */
     .hero {
       position: relative;
-      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -97,10 +135,12 @@
     }
 
     .hero__title {
-      font-size: clamp(2.4rem, 8vw, 5rem);
+      font-size: clamp(2.4rem, 9vw, 5.5rem);
       font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: 0.01em;
+      /* 修复字母 g / p 等“下降部”被截断：放宽行高 + 底部内边距留出空间 */
+      line-height: 1.25;
+      padding-bottom: 0.15em;
+      overflow: visible;
       background: linear-gradient(120deg, var(--teal), var(--sky));
       -webkit-background-clip: text;
       background-clip: text;
@@ -115,9 +155,10 @@
       letter-spacing: 0.04em;
     }
 
+    /* 底部向下箭头：呼吸浮动动画（位置上移，避开底部统计栏） */
     .scroll-down {
       position: absolute;
-      bottom: 34px;
+      bottom: 92px;
       left: 50%;
       transform: translateX(-50%);
       width: 52px;
@@ -138,46 +179,45 @@
     }
 
     /* ------------------------------------------------------------------ */
-    /* 5. 视图二：内容页（Content）                                           */
+    /* 6. 第二屏：内容页（作品集 + 个人信息）                                  */
     /* ------------------------------------------------------------------ */
     .content {
-      width: min(1200px, 100% - 32px);
-      margin-inline: auto;
-      padding: 40px 0 96px;
+      display: block;   /* 顶部对齐，不做垂直居中 */
     }
 
-    .layout {
+    .content__grid {
+      /* 水平居中 + 顶部对齐：让「作品集」标题固定在导航下方一点，不受下方内容影响 */
+      margin: 0 auto;
+      width: min(1160px, 100% - 32px);
+      padding: calc(var(--nav-h) + 16px) 0 48px;
       display: grid;
-      grid-template-columns: 65% 35%;
+      grid-template-columns: 1fr 320px;   /* 左侧 1fr 占主要空间，右侧固定 320px */
       gap: 24px;
       align-items: start;
     }
 
     /* ------------------------------------------------------------------ */
-    /* 6. 卡片通用「浅色毛玻璃」质感                                          */
+    /* 7. 卡片通用「浅色毛玻璃」质感                                          */
     /* ------------------------------------------------------------------ */
     .card {
-      background: rgba(255, 255, 255, 0.6);
-      -webkit-backdrop-filter: blur(16px);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: transparent;                       /* 去掉白底 */
+      border: 1px solid rgba(51, 65, 85, 0.10);
       border-radius: 16px;
       box-shadow: 0 8px 28px rgba(45, 212, 191, 0.10);
     }
 
     /* ------------------------------------------------------------------ */
-    /* 7. 滚动入场动画（配合 IntersectionObserver）                           */
+    /* 8. 滚动入场动画（配合 IntersectionObserver）                           */
     /* ------------------------------------------------------------------ */
     .reveal {
       opacity: 0;
       transform: translateY(20px);
-      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease),
-                  box-shadow 0.3s var(--ease);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
     }
     .reveal.visible { opacity: 1; transform: translateY(0); }
 
     /* ------------------------------------------------------------------ */
-    /* 8. 左侧：作品集（标题 + 搜索框 + 文章卡片）                              */
+    /* 9. 左侧：作品集标题 + 搜索框 + 空状态卡片                               */
     /* ------------------------------------------------------------------ */
     .portfolio-head {
       display: flex;
@@ -186,8 +226,14 @@
       gap: 16px;
       margin-bottom: 24px;
     }
-    .portfolio__title { font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 800; }
 
+    .portfolio__title {
+      font-size: clamp(1.7rem, 4vw, 2.3rem);
+      font-weight: 800;
+      line-height: 1.2;      /* 收紧行高，让标题视觉顶部与右侧卡片顶部对齐 */
+    }
+
+    /* 搜索框：与卡片一致的透明质感 + 细描边 */
     .search {
       display: flex;
       align-items: center;
@@ -195,12 +241,10 @@
       height: 46px;
       min-width: 240px;
       padding: 0 16px;
+      border: 1px solid rgba(51, 65, 85, 0.10);
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.6);
-      -webkit-backdrop-filter: blur(16px);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      box-shadow: 0 8px 24px rgba(45, 212, 191, 0.10);
+      background: transparent;
+      box-shadow: 0 8px 24px rgba(45, 212, 191, 0.08);
     }
     .search__icon { color: var(--muted); font-size: 1rem; }
     .search__input {
@@ -218,347 +262,213 @@
     .search__input::-webkit-search-cancel-button { -webkit-appearance: none; }
 
     .search-empty {
-      margin-top: 24px;
+      margin-top: 20px;
       text-align: center;
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
-    .articles { display: flex; flex-direction: column; gap: 24px; }
-
-    /* 暂无文章的空状态提示 */
-    .article-empty {
-      padding: 48px 32px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .article { padding: 30px 32px; cursor: pointer; }
-
-    /* 悬停：轻微上浮 + 阴影加深 */
-    .article.reveal.visible:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 20px 42px rgba(45, 212, 191, 0.22);
-      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease),
-                  opacity 0.7s var(--ease);
-    }
-
-    .article__title { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
-
-    .article__meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-    .tag-pill {
-      padding: 3px 12px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      color: #0f766e;
-      background: rgba(45, 212, 191, 0.14);
-    }
-    .tag-pill--sky { color: #0369a1; background: rgba(56, 189, 248, 0.15); }
-
-    .article__summary {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    /* “阅读全文”提示 */
-    .article__more {
-      display: inline-block;
-      margin-top: 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--teal);
-    }
-
-    /* ------------------------------------------------------------------ */
-    /* 9. 右侧：侧边栏（个人名片）                                            */
-    /* ------------------------------------------------------------------ */
-    .sidebar { display: flex; flex-direction: column; gap: 24px; }
-
-    .profile { padding: 32px 24px; text-align: center; }
-
-    .avatar {
-      position: relative;
-      width: 96px;
-      height: 96px;
-      margin: 0 auto 18px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--teal), var(--sky));
+    .empty-card {
+      min-height: 320px;
       display: grid;
       place-items: center;
-      color: #fff;
-      font-size: 2.4rem;
-      font-weight: 700;
-      box-shadow: 0 12px 28px rgba(45, 212, 191, 0.32);
-    }
-    .avatar::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.55), transparent 45%);
-    }
-    .avatar::after {
-      content: "";
-      position: absolute;
-      inset: 6px;
-      border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.5);
+      padding: 32px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
     }
 
-    .profile__name { font-size: 1.3rem; font-weight: 800; }
-    .profile__intro { color: var(--muted); font-size: 0.9rem; margin: 6px 0 20px; }
+    /* ------------------------------------------------------------------ */
+    /* 10. 右侧：个人信息卡片（无头像）                                       */
+    /* ------------------------------------------------------------------ */
+    .profile { padding: 32px 28px; text-align: center; }
 
-    .stats { display: flex; border-top: 1px solid rgba(51, 65, 85, 0.08); }
+    .profile__name {
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .profile__intro {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 24px;
+    }
+
+    .stats {
+      display: flex;
+      border-top: 1px solid rgba(51, 65, 85, 0.08);
+    }
     .stats__item { flex: 1; padding: 16px 4px; text-align: center; }
     .stats__item + .stats__item { border-left: 1px solid rgba(51, 65, 85, 0.08); }
     .stats__num { display: block; font-size: 1.2rem; font-weight: 800; }
-    .stats__label { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-
-    /* 页脚 */
-    .footer {
-      text-align: center;
+    .stats__label {
+      display: block;
+      font-size: 0.78rem;
       color: var(--muted);
-      font-size: 0.82rem;
-      padding: 32px 0 40px;
+      margin-top: 2px;
+      /* 英文标签更长，禁止换行，避免切换语言时布局崩塌 */
+      white-space: nowrap;
     }
 
-    /* ================================================================== */
-    /* 10. 膨胀遮罩层（Magic Move 核心）                                     */
-    /* ================================================================== */
-    /*
-     * 遮罩层从“卡片位置/大小/圆角”膨胀到全屏。所有几何属性都做过渡，
-     * 使用 cubic-bezier(0.4,0,0.2,1) 缓动，时长 0.4s，形成丝滑的放大动画。
-     * 初始 display:none，由 JS 控制显隐与内联几何样式。
-     */
-    .overlay {
+    /* ------------------------------------------------------------------ */
+    /* 11. 底部统计栏（访客量 + 点赞，毛玻璃）                                  */
+    /* ------------------------------------------------------------------ */
+    .stats-bar {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 0;
-      height: 0;
-      border-radius: 16px;
-      background: #ffffff;                        /* 阅读模式的干净表面 */
-      box-shadow: 0 20px 60px rgba(51, 65, 85, 0.18);
-      z-index: 200;                               /* 覆盖页面与导航栏 */
-      display: none;
-      opacity: 0;
-      pointer-events: none;
-      will-change: top, left, width, height, border-radius, opacity;
-      transition:
-        top 0.4s var(--ease),
-        left 0.4s var(--ease),
-        width 0.4s var(--ease),
-        height 0.4s var(--ease),
-        border-radius 0.4s var(--ease),
-        opacity 0.4s var(--ease);
-    }
-
-    /* ================================================================== */
-    /* 11. 阅读视图（Reader）                                                */
-    /* ================================================================== */
-    .reader {
-      position: fixed;
-      inset: 0;
-      z-index: 300;                               /* 位于遮罩层之上 */
-      overflow-y: auto;                           /* 阅读内容自身滚动 */
-      scroll-behavior: smooth;
-      display: none;
-      scrollbar-width: none;
-    }
-    .reader::-webkit-scrollbar { display: none; }
-    .reader.is-open { display: block; }
-
-    .reader__inner {
-      width: min(1120px, 100% - 40px);
-      margin-inline: auto;
-      padding: 48px 0 96px;
-      display: grid;
-      grid-template-columns: 70% 30%;             /* 正文 70% / 目录 30% */
-      gap: 40px;
-      align-items: start;
-    }
-
-    /* 左右两栏：初始隐藏 + 下移，进入就绪态后延迟淡入上移 */
-    .reader__main,
-    .reader__aside {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
-    }
-    .reader.is-ready .reader__main { opacity: 1; transform: none; transition-delay: 0.08s; }
-    .reader.is-ready .reader__aside { opacity: 1; transform: none; transition-delay: 0.24s; }
-
-    /* —— 左侧正文区 —— */
-    .reader__back {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 28px;
-      padding: 10px 20px;
-      border: 1px solid rgba(51, 65, 85, 0.12);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.6);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-      color: var(--ink);
-      font-size: 0.95rem;
-      font-family: inherit;
-      cursor: pointer;
-      transition: color 0.25s var(--ease), background 0.25s var(--ease),
-                  border-color 0.25s var(--ease);
-    }
-    .reader__back:hover {
-      color: #0f766e;
-      border-color: rgba(45, 212, 191, 0.5);
-      background: rgba(45, 212, 191, 0.10);
-    }
-
-    .reader__title { font-size: clamp(1.8rem, 4.5vw, 2.6rem); font-weight: 800; line-height: 1.3; }
-
-    .reader__meta {
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin: 18px 0 32px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.08);
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-    .reader__meta .dot { color: rgba(51, 65, 85, 0.3); }
-
-    /* 正文排版：舒适字号与行高，段落间距明显 */
-    .reader__body { font-size: 16px; line-height: 1.8; color: var(--ink); }
-    .reader__body h2 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin: 2.2em 0 0.8em;
-      scroll-margin-top: 24px;
-    }
-    .reader__body p { margin: 0 0 1.5em; }
-
-    /* —— 右侧目录区 —— */
-    .reader__aside {
-      position: sticky;   /* 滚动时固定悬浮在视野内 */
-      top: 24px;
-    }
-
-    .toc {
-      padding: 24px;
+      gap: 14px;
+      padding: 10px 20px;
+      border-radius: 999px;
       background: rgba(255, 255, 255, 0.6);
-      -webkit-backdrop-filter: blur(16px);
-      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      backdrop-filter: blur(16px) saturate(150%);
       border: 1px solid rgba(255, 255, 255, 0.8);
-      border-radius: 16px;
-      box-shadow: 0 8px 28px rgba(45, 212, 191, 0.10);
+      box-shadow: 0 10px 30px rgba(45, 212, 191, 0.16);
+      color: var(--ink);
+      font-size: 0.9rem;
+      z-index: 90;
+      white-space: nowrap;
     }
-    .toc__title { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; }
-    .toc__list li { border-bottom: 1px solid rgba(51, 65, 85, 0.06); }
-    .toc__list li:last-child { border-bottom: none; }
-    .toc__list a {
-      display: block;
-      padding: 11px 4px;
-      color: var(--muted);
-      font-size: 0.92rem;
-      transition: color 0.25s var(--ease), padding-left 0.25s var(--ease);
+    .stats-bar__divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(51, 65, 85, 0.15);
     }
-    .toc__list a:hover { color: var(--teal); padding-left: 10px; }
+
+    /* 点赞按钮 */
+    .like-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+      font-family: inherit;
+      cursor: pointer;
+      transition: color 0.25s var(--ease);
+    }
+    .like-btn .like-icon {
+      display: inline-block;
+      transition: transform 0.2s var(--ease);
+    }
+    .like-btn.liked { color: #ef4444; }
+    .like-btn.liked .like-icon { transform: scale(1.12); }
+
+    /* 点赞缩放动画 */
+    .like-btn.pop .like-icon { animation: like-pop 0.45s var(--ease); }
+    @keyframes like-pop {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.5); }
+      100% { transform: scale(1); }
+    }
 
     /* ------------------------------------------------------------------ */
-    /* 12. 无障碍：减弱动态时关闭动画                                          */
+    /* 11. 无障碍：减弱动态时关闭吸附与动画                                    */
     /* ------------------------------------------------------------------ */
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
+      html { scroll-behavior: auto; scroll-snap-type: none; }
       .scroll-down { animation: none; }
       .reveal { opacity: 1; transform: none; transition: none; }
-      .overlay { transition: none; }
-      .reader__main, .reader__aside { transition: none; opacity: 1; transform: none; }
     }
 
     /* ------------------------------------------------------------------ */
-    /* 13. 移动端响应式                                                       */
+    /* 12. 移动端响应式                                                       */
     /* ------------------------------------------------------------------ */
     @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
-
-      /* 阅读视图在窄屏改为单列：正文在上，目录在下 */
-      .reader__inner { grid-template-columns: 1fr; gap: 24px; }
-      .reader__aside { position: static; }
+      /* 双栏改为单列：作品集在上，个人信息在下 */
+      .content__grid { grid-template-columns: 1fr; }
+      .profile { max-width: 480px; }
     }
 
     @media (max-width: 640px) {
       :root { --nav-h: 56px; }
       .logo { font-size: 1.05rem; }
+      .hero__title { font-size: clamp(2rem, 13vw, 3rem); }
+
+      /* 标题与搜索框竖排，搜索框占满整行 */
       .portfolio-head { flex-direction: column; align-items: stretch; }
       .search { width: 100%; min-width: 0; }
-      .article { padding: 24px 22px; }
-      .hero__title { font-size: clamp(2rem, 13vw, 3rem); }
     }
   </style>
 </head>
 
 <body>
-  <!-- 顶部悬浮磨砂导航栏 -->
+  <!-- ================================================================== -->
+  <!-- 顶部导航栏：Logo 靠左，语言切换按钮靠最右                                -->
+  <!-- ================================================================== -->
   <header class="navbar">
     <div class="navbar__inner">
       <a class="logo" href="#home">76ing88iao</a>
+
+      <!-- 语言切换按钮：🌐 + 目标语言标签（data-i18n 动态更新） -->
+      <button class="lang-toggle" id="langToggle" data-i18n-aria="switchLangAria" aria-label="切换语言">
+        <span aria-hidden="true">🌐</span>
+        <span data-i18n="switchTo">EN</span>
+      </button>
     </div>
   </header>
 
   <main>
-    <!-- 视图一：首屏 -->
-    <section class="hero" id="home" aria-label="首屏">
+    <!-- ================================================================ -->
+    <!-- 首屏                                                              -->
+    <!-- ================================================================ -->
+    <section class="screen hero" id="home" aria-label="首屏">
+      <!-- 大标题为品牌名，不参与翻译 -->
       <h1 class="hero__title">76ing88iao's Space</h1>
-      <p class="hero__sub">Share With You.</p>
-      <button class="scroll-down" id="scrollDown" aria-label="向下滚动查看内容">↓</button>
+      <p class="hero__sub" data-i18n="heroSub">Share With You.</p>
+
+      <button class="scroll-down" id="scrollDown" data-i18n-aria="scrollDownAria" aria-label="向下滚动查看内容">↓</button>
     </section>
 
-    <!-- 视图二：内容页 -->
-    <section class="content" id="content" aria-label="内容页">
-      <div class="layout">
-        <!-- 左侧：作品集 -->
+    <!-- ================================================================ -->
+    <!-- 第二屏：内容页                                                      -->
+    <!-- ================================================================ -->
+    <section class="screen content" id="content" aria-label="内容页">
+      <div class="content__grid">
+        <!-- 左侧：作品集标题 + 搜索框 + 空状态卡片 -->
         <div class="main">
           <div class="portfolio-head reveal">
-            <h2 class="portfolio__title">作品集</h2>
+            <h2 class="portfolio__title" data-i18n="portfolioTitle">作品集</h2>
             <div class="search">
               <span class="search__icon" aria-hidden="true">🔍</span>
               <input class="search__input" id="searchInput" type="search"
-                     placeholder="搜索作品…" autocomplete="off" aria-label="搜索作品" />
+                     data-i18n-placeholder="searchPlaceholder" placeholder="搜索作品…"
+                     data-i18n-aria="searchAria" aria-label="搜索作品" autocomplete="off" />
             </div>
           </div>
 
-          <div class="articles" id="articles">
-            <!-- 暂无文章的空状态 -->
-            <div class="card article-empty reveal">
-              <p>暂无文章，敬请期待。</p>
-            </div>
+          <div class="card empty-card reveal">
+            <p data-i18n="emptyState">暂无文章，敬请期待。</p>
           </div>
 
-          <p class="search-empty" id="searchEmpty" hidden>没有找到匹配的作品。</p>
+          <p class="search-empty" id="searchEmpty" data-i18n="searchNoResult" hidden>没有找到匹配的作品。</p>
         </div>
 
-        <!-- 右侧：个人名片 -->
+        <!-- 右侧：个人信息卡片（固定 320px，无头像） -->
         <aside class="sidebar">
           <div class="card profile reveal">
-            <div class="avatar" aria-hidden="true">L</div>
-            <div class="profile__name">Ling</div>
-            <p class="profile__intro">热爱开源与自由的探索者。</p>
+            <h2 class="profile__name">76ing88iao</h2>
+            <p class="profile__intro" data-i18n="profileIntro">e-mail:lx@76ing88iao.com</p>
             <div class="stats">
-              <div class="stats__item"><span class="stats__num">0</span><span class="stats__label">文章</span></div>
-              <div class="stats__item"><span class="stats__num">0</span><span class="stats__label">标签</span></div>
-              <div class="stats__item"><span class="stats__num">0</span><span class="stats__label">分类</span></div>
+              <div class="stats__item">
+                <span class="stats__num">0</span>
+                <span class="stats__label" data-i18n="statArticles">文章</span>
+              </div>
+              <div class="stats__item">
+                <span class="stats__num">0</span>
+                <span class="stats__label" data-i18n="statTags">标签</span>
+              </div>
+              <div class="stats__item">
+                <span class="stats__num">0</span>
+                <span class="stats__label" data-i18n="statCategories">分类</span>
+              </div>
             </div>
           </div>
         </aside>
@@ -566,32 +476,17 @@
     </section>
   </main>
 
-  <footer class="footer">
-    <p>76ing88iao's Space · 零依赖 · 原生构建</p>
-  </footer>
-
-  <!-- 膨胀遮罩层（阅读模式的背景表面） -->
-  <div class="overlay" id="overlay" aria-hidden="true"></div>
-
-  <!-- 阅读视图 -->
-  <div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="文章阅读">
-    <div class="reader__inner">
-      <!-- 左侧正文区（70%） -->
-      <div class="reader__main">
-        <button class="reader__back" id="backBtn">← 返回列表</button>
-        <h1 class="reader__title" id="readerTitle"></h1>
-        <div class="reader__meta" id="readerMeta"></div>
-        <div class="reader__body" id="readerBody"></div>
-      </div>
-
-      <!-- 右侧目录区（30%） -->
-      <aside class="reader__aside">
-        <div class="toc">
-          <h2 class="toc__title">目录结构</h2>
-          <ul class="toc__list" id="tocList"></ul>
-        </div>
-      </aside>
-    </div>
+  <!-- 底部统计栏：访客量 + 点赞 -->
+  <div class="stats-bar" role="group" data-i18n-aria="statsBarAria" aria-label="站点统计">
+    <span class="stat">
+      <span aria-hidden="true">👀</span>
+      <span data-i18n="statVisits">访问量</span>：<span id="visits">…</span>
+    </span>
+    <span class="stats-bar__divider" aria-hidden="true"></span>
+    <button class="like-btn" id="likeBtn" type="button">
+      <span class="like-icon" aria-hidden="true">❤️</span>
+      <span data-i18n="statLikes">点赞</span>：<span id="likes">…</span>
+    </button>
   </div>
 
   <!-- ================================================================== -->
@@ -603,18 +498,107 @@
     const prefersReducedMotion =
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    // ========================================================================
+    // 核心一：原生 JS 多语言（i18n）
     // ------------------------------------------------------------------------
-    // 文章完整数据：卡片只展示摘要，正文与目录在打开阅读模式时由此填充。
-    // sections 同时用于生成「正文小标题」与右侧「目录结构」。
-    // ------------------------------------------------------------------------
-    // 文章数据（当前为空）：日后新增文章时，按卡片 data-article 的 key 在此补充
-    // { title, author, date, sections: [{ heading, paragraphs: [] }] }，
-    // 阅读模式会自动读取并渲染正文与目录。
-    const articleData = {};
+    // 思路：
+    //   1. 所有需要翻译的可见文本，都在 HTML 上挂 data-i18n="key"；
+    //      需要翻译的 aria-label 挂 data-i18n-aria="key"。
+    //   2. 中英文字典分别存放在 zh / en 两个对象里，key 一一对应。
+    //   3. applyLanguage(lang) 遍历所有带 data-i18n 的元素，按 key 取词替换；
+    //      同时同步 <html lang> 与 document.title。
+    //   4. 语言切换只替换文本，不改变结构，因此不会引起布局崩塌。
+    // ========================================================================
+    const I18N = {
+      zh: {
+        docTitle: "76ing88iao 的个人空间",
+        heroSub: "与你分享。",
+        portfolioTitle: "作品集",
+        searchPlaceholder: "搜索作品…",
+        searchNoResult: "没有找到匹配的作品。",
+        searchAria: "搜索作品",
+        emptyState: "暂无文章，敬请期待。",
+        profileIntro: "热爱开源与自由的探索者。",
+        statArticles: "文章",
+        statTags: "标签",
+        statCategories: "分类",
+        statVisits: "访问量",
+        statLikes: "点赞",
+        statsBarAria: "站点统计",
+        switchTo: "EN",                 // 当前为中文时，按钮显示可切换到的目标语言
+        switchLangAria: "切换语言",
+        scrollDownAria: "向下滚动查看内容"
+      },
+      en: {
+        docTitle: "76ing88iao's Space",
+        heroSub: "Share With You.",
+        portfolioTitle: "Portfolio",
+        searchPlaceholder: "Search works…",
+        searchNoResult: "No matching results.",
+        searchAria: "Search works",
+        emptyState: "No articles yet — stay tuned.",
+        profileIntro: "An explorer who loves open source and freedom.",
+        statArticles: "Articles",
+        statTags: "Tags",
+        statCategories: "Categories",
+        statVisits: "Visits",
+        statLikes: "Likes",
+        statsBarAria: "Site statistics",
+        switchTo: "中文",               // 当前为英文时，按钮显示可切换到的目标语言
+        switchLangAria: "Switch language",
+        scrollDownAria: "Scroll down to view content"
+      }
+    };
 
-    // ------------------------------------------------------------------------
-    // 交互一：向下箭头平滑滚动
-    // ------------------------------------------------------------------------
+    let currentLang = "zh";
+
+    /** 根据 navigator.language 检测系统语言：包含 "zh" 则用中文，否则英文 */
+    function detectLanguage() {
+      const lang = (navigator.language || navigator.userLanguage || "en").toLowerCase();
+      return lang.indexOf("zh") === 0 ? "zh" : "en";
+    }
+
+    /** 应用指定语言，更新所有带 data-i18n 的文本 */
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const dict = I18N[lang];
+
+      // 同步 <html lang> 与页面标题
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.title = dict.docTitle;
+
+      // 更新可见文本
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+
+      // 更新 aria-label（无障碍标签）
+      document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-aria");
+        if (dict[key] !== undefined) el.setAttribute("aria-label", dict[key]);
+      });
+
+      // 更新 placeholder（输入框占位文本）
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (dict[key] !== undefined) el.setAttribute("placeholder", dict[key]);
+      });
+    }
+
+    /** 语言切换按钮：中英互切 */
+    function toggleLanguage() {
+      applyLanguage(currentLang === "zh" ? "en" : "zh");
+    }
+
+    document.getElementById("langToggle").addEventListener("click", toggleLanguage);
+
+    // 页面加载时按系统语言初始化
+    applyLanguage(detectLanguage());
+
+    // ========================================================================
+    // 交互二：向下箭头 → 平滑滚动到第二屏（配合 Scroll Snap）
+    // ========================================================================
     document.getElementById("scrollDown").addEventListener("click", () => {
       document.getElementById("content").scrollIntoView({
         behavior: prefersReducedMotion ? "auto" : "smooth",
@@ -622,10 +606,36 @@
       });
     });
 
+    // ========================================================================
+    // 交互四：作品集搜索
     // ------------------------------------------------------------------------
-    // 交互二：滚动入场动画（IntersectionObserver）
+    // 监听输入实时过滤文章卡片（当前暂无文章，待添加卡片后即可生效）。
+    // ========================================================================
+    const searchInput = document.getElementById("searchInput");
+    const searchEmpty = document.getElementById("searchEmpty");
+    const articleCards = document.querySelectorAll(".article");
+
+    function filterArticles() {
+      // 没有文章卡片时，搜索无意义，直接返回（保留空状态提示）
+      if (articleCards.length === 0) return;
+      const keyword = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+      articleCards.forEach((card) => {
+        const matched = card.textContent.toLowerCase().includes(keyword);
+        card.style.display = matched ? "" : "none";
+        if (matched) visibleCount++;
+      });
+      searchEmpty.hidden = visibleCount !== 0;
+    }
+    searchInput.addEventListener("input", filterArticles);
+
+    // ========================================================================
+    // 交互三：滚动入场动画（IntersectionObserver）
     // ------------------------------------------------------------------------
+    // 第二屏的卡片进入视口时，添加 .visible 触发“从下往上淡入”。
+    // ========================================================================
     const revealEls = document.querySelectorAll(".reveal");
+
     if (!("IntersectionObserver" in window) || prefersReducedMotion) {
       revealEls.forEach((el) => el.classList.add("visible"));
     } else {
@@ -636,219 +646,69 @@
             observer.unobserve(entry.target);
           }
         }),
-        { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+        { threshold: 0.15 }
       );
       revealEls.forEach((el) => observer.observe(el));
     }
 
-    // ------------------------------------------------------------------------
-    // 交互三：作品集搜索
-    // ------------------------------------------------------------------------
-    const searchInput = document.getElementById("searchInput");
-    const searchEmpty = document.getElementById("searchEmpty");
-    const articleCards = document.querySelectorAll(".article");
-
-    function filterArticles() {
-      // 当前没有文章卡片时，搜索无意义，直接返回（保留空状态提示）
-      if (articleCards.length === 0) return;
-      const keyword = searchInput.value.trim().toLowerCase();
-      let visibleCount = 0;
-      articleCards.forEach((card) => {
-        // 只匹配标题 / 元数据 / 摘要，忽略「阅读全文」提示
-        const text = [
-          card.querySelector(".article__title").textContent,
-          card.querySelector(".article__meta").textContent,
-          card.querySelector(".article__summary").textContent,
-        ].join(" ").toLowerCase();
-        const matched = text.includes(keyword);
-        card.style.display = matched ? "" : "none";
-        if (matched) visibleCount++;
-      });
-      searchEmpty.hidden = visibleCount !== 0;
-    }
-    searchInput.addEventListener("input", filterArticles);
-
     // ========================================================================
-    // 交互四：卡片膨胀（Magic Move）+ 沉浸式阅读模式
+    // 交互五：站点统计（访客量 + 点赞）
     // ------------------------------------------------------------------------
-    // 核心实现原理（卡片膨胀动画）：
-    //   1. 点击卡片时，用 card.getBoundingClientRect() 读取卡片在视口中的
-    //      精确位置与尺寸（left / top / width / height）；
-    //   2. 把一个全屏遮罩层（#overlay）先「无过渡」地设置成与卡片完全相同的
-    //      位置、大小、圆角，并设 opacity:0；
-    //   3. 用 void overlay.offsetWidth 强制浏览器回流，让「卡片尺寸」这一帧先渲染；
-    //   4. 恢复 CSS transition 后，把遮罩层的 left/top/width/height 改成铺满
-    //      全屏、圆角改成 0、opacity 改为 1 —— 于是遮罩层从卡片位置平滑“膨胀”到
-    //      全屏（0.4s，cubic-bezier 缓动），同时卡片自身内容淡出，形成交叉溶解；
-    //   5. 膨胀完成后，显示阅读视图（.reader），左右两栏带延迟地淡入上移。
-    //   返回时反向执行：阅读视图淡出 → 遮罩层缩回卡片原位置 → 恢复列表。
+    // 前端由 Worker 托管时使用相对路径即可；本地双击预览时可把 API_BASE 改成
+    // 部署后的域名（如 "https://xxx.workers.dev"）。
     // ========================================================================
-    const overlay = document.getElementById("overlay");
-    const reader = document.getElementById("reader");
-    const readerTitle = document.getElementById("readerTitle");
-    const readerMeta = document.getElementById("readerMeta");
-    const readerBody = document.getElementById("readerBody");
-    const tocList = document.getElementById("tocList");
-    const backBtn = document.getElementById("backBtn");
+    const API_BASE = "";
+    const LIKED_KEY = "site-liked";          // localStorage 中“是否已点赞”的键
 
-    let currentCard = null;   // 当前打开的卡片元素
-    let openRect = null;      // 卡片被点击时的视口矩形（用于缩回）
-    let isAnimating = false;  // 动画进行中标志，防止连点
+    const visitsEl = document.getElementById("visits");
+    const likesEl = document.getElementById("likes");
+    const likeBtn = document.getElementById("likeBtn");
 
-    /** 根据卡片数据填充阅读视图（正文 + 目录） */
-    function fillReader(data) {
-      readerTitle.textContent = data.title;
+    /** 页面加载时拉取统计：访问量（GET 自增）+ 点赞数 */
+    async function fetchStats() {
+      // 访问量：GET /api/visits 会在后端自增
+      try {
+        const res = await fetch(API_BASE + "/api/visits");
+        const data = await res.json();
+        visitsEl.textContent = data.visits;
+      } catch (err) { /* 后端不可用时静默降级，不阻塞页面 */ }
 
-      // 元数据：作者 · 日期
-      readerMeta.innerHTML = "";
-      const author = document.createElement("span");
-      author.textContent = data.author;
-      const dot = document.createElement("span");
-      dot.className = "dot";
-      dot.textContent = "·";
-      const time = document.createElement("time");
-      time.dateTime = data.date;
-      time.textContent = data.date;
-      readerMeta.append(author, dot, time);
+      // 点赞数：GET /api/likes
+      try {
+        const res = await fetch(API_BASE + "/api/likes");
+        const data = await res.json();
+        likesEl.textContent = data.likes;
+      } catch (err) { /* 同上 */ }
 
-      // 正文：每个 section 渲染为小标题 + 若干段落
-      readerBody.innerHTML = "";
-      data.sections.forEach((section, i) => {
-        const h = document.createElement("h2");
-        h.id = "sec-" + i;
-        h.textContent = (i + 1) + ". " + section.heading;
-        readerBody.appendChild(h);
-        section.paragraphs.forEach((text) => {
-          const p = document.createElement("p");
-          p.textContent = text;
-          readerBody.appendChild(p);
-        });
-      });
-
-      // 目录：与正文小标题一一对应，点击可平滑定位到对应段落
-      tocList.innerHTML = "";
-      data.sections.forEach((section, i) => {
-        const li = document.createElement("li");
-        const a = document.createElement("a");
-        a.href = "#sec-" + i;
-        a.textContent = (i + 1) + ". " + section.heading;
-        li.appendChild(a);
-        tocList.appendChild(li);
-      });
-    }
-
-    /** 打开阅读模式 */
-    function openReader(card) {
-      if (isAnimating) return;
-      isAnimating = true;
-
-      const data = articleData[card.dataset.article];
-      if (!data) { isAnimating = false; return; }
-
-      currentCard = card;
-      openRect = card.getBoundingClientRect(); // 捕获卡片位置与尺寸
-      fillReader(data);
-
-      // 锁定背景滚动（body 增加 reading-mode 状态类）
-      document.body.classList.add("reading-mode");
-
-      // —— 1. 遮罩层先无过渡地定位到卡片位置 ——
-      overlay.style.display = "block";
-      overlay.style.transition = "none";
-      overlay.style.top = openRect.top + "px";
-      overlay.style.left = openRect.left + "px";
-      overlay.style.width = openRect.width + "px";
-      overlay.style.height = openRect.height + "px";
-      overlay.style.borderRadius = "16px";
-      overlay.style.opacity = "0";
-
-      // —— 2. 强制回流，让「卡片尺寸」这一帧先生效 ——
-      void overlay.offsetWidth;
-
-      // —— 3. 恢复过渡 → 遮罩层膨胀到全屏并淡入 ——
-      overlay.style.transition = "";
-      overlay.style.top = "0";
-      overlay.style.left = "0";
-      overlay.style.width = "100vw";
-      overlay.style.height = "100vh";
-      overlay.style.borderRadius = "0";
-      overlay.style.opacity = "1";
-
-      // —— 4. 卡片内容淡出（交叉溶解）——
-      card.style.transition = "opacity 0.35s ease";
-      card.style.opacity = "0";
-
-      // —— 5. 膨胀完成后显示阅读视图 ——
-      setTimeout(() => {
-        reader.classList.add("is-open");
-        void reader.offsetWidth;          // 先渲染隐藏态，再触发淡入
-        reader.classList.add("is-ready");
-        isAnimating = false;
-      }, 420); // 略大于 0.4s 的膨胀时长
-    }
-
-    /** 关闭阅读模式 */
-    function closeReader() {
-      if (isAnimating) return;
-      isAnimating = true;
-
-      // —— 1. 阅读内容先淡出（移除就绪态，两栏下移+透明）——
-      reader.classList.remove("is-ready");
-
-      setTimeout(() => {
-        reader.classList.remove("is-open"); // 隐藏阅读视图
-
-        const card = currentCard;
-
-        // —— 2. 卡片淡入（与缩回动画交叉）——
-        card.style.transition = "opacity 0.35s ease";
-        card.style.opacity = "1";
-
-        // —— 3. 遮罩层从全屏缩回卡片原位置 ——
-        overlay.style.transition = "none";
-        overlay.style.top = "0";
-        overlay.style.left = "0";
-        overlay.style.width = "100vw";
-        overlay.style.height = "100vh";
-        overlay.style.borderRadius = "0";
-        overlay.style.opacity = "1";
-        void overlay.offsetWidth;
-        overlay.style.transition = "";
-        overlay.style.top = openRect.top + "px";
-        overlay.style.left = openRect.left + "px";
-        overlay.style.width = openRect.width + "px";
-        overlay.style.height = openRect.height + "px";
-        overlay.style.borderRadius = "16px";
-        overlay.style.opacity = "0";
-
-        // —— 4. 缩回完成后彻底清理 ——
-        setTimeout(() => {
-          overlay.style.display = "none";
-          document.body.classList.remove("reading-mode");
-          // 清除卡片内联样式，恢复 CSS 悬停等动画
-          card.style.transition = "";
-          card.style.opacity = "";
-          currentCard = null;
-          openRect = null;
-          isAnimating = false;
-        }, 420);
-      }, 320); // 等待阅读内容淡出
-    }
-
-    // 绑定：点击任意文章卡片打开阅读模式
-    articleCards.forEach((card) => {
-      card.addEventListener("click", () => openReader(card));
-    });
-
-    // 绑定：返回按钮
-    backBtn.addEventListener("click", closeReader);
-
-    // 绑定：按 Esc 键也可返回列表
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && reader.classList.contains("is-open")) {
-        closeReader();
+      // 恢复“已点赞”状态（用 localStorage 防止重复点赞）
+      if (localStorage.getItem(LIKED_KEY) === "1") {
+        likeBtn.classList.add("liked");
+        likeBtn.disabled = true;
       }
-    });
+    }
+
+    /** 点赞：POST /api/likes，成功后变红 + 缩放动画 */
+    async function handleLike() {
+      if (localStorage.getItem(LIKED_KEY) === "1") return; // 已点赞则忽略
+
+      try {
+        const res = await fetch(API_BASE + "/api/likes", { method: "POST" });
+        const data = await res.json();
+        likesEl.textContent = data.likes;
+
+        localStorage.setItem(LIKED_KEY, "1");  // 记住已点赞
+        likeBtn.classList.add("liked");        // 变红
+        likeBtn.disabled = true;
+
+        // 缩放动画：先移除再强制回流后重新添加，确保每次点击都能重新触发
+        likeBtn.classList.remove("pop");
+        void likeBtn.offsetWidth;
+        likeBtn.classList.add("pop");
+      } catch (err) { /* 请求失败则保持原状 */ }
+    }
+
+    likeBtn.addEventListener("click", handleLike);
+    fetchStats();
   </script>
 </body>
 </html>
