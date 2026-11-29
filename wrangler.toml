@@ -1,15 +1,15 @@
--- =====================================================================
--- D1 数据库初始化脚本
--- 执行：npx wrangler d1 execute stats-db --file=schema.sql
--- =====================================================================
+# Cloudflare Worker 配置
+name = "website"
+main = "_worker.js"
+compatibility_date = "2025-01-01"
 
--- 统计表：key 为主键，value 为整数统计值
-CREATE TABLE IF NOT EXISTS stats (
-  key   TEXT PRIMARY KEY,
-  value INTEGER NOT NULL DEFAULT 0
-);
+# D1 数据库绑定
+[[d1_databases]]
+binding = "DB"
+database_name = "stats-db"
+database_id = "19ba7f9d-7a9a-4145-a398-99800240b409"
 
--- 初始数据：访问量与点赞数都从 0 开始
--- 使用 INSERT OR IGNORE 保证重复执行不会出错
-INSERT OR IGNORE INTO stats (key, value) VALUES ('visits', 0);
-INSERT OR IGNORE INTO stats (key, value) VALUES ('likes', 0);
+# 静态资源绑定
+[assets]
+binding = "ASSETS"
+directory = "./"
