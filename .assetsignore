@@ -1,1 +1,4 @@
 _worker.js
+.git/
+wrangler.toml
+schema.sql
